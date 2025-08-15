@@ -1,0 +1,49 @@
+version: '3'
+
+name: 'test-task'
+
+services:
+  test-task-database:
+    container_name: 'test-task-database'
+    image: 'postgres:17.5'
+    volumes:
+      - 'test-task-database-data:/var/lib/postgresql/data'
+    environment:
+      POSTGRES_USER: 'postgres'
+      POSTGRES_PASSWORD: 'password'
+      POSTGRES_DB: 'db'
+    ports:
+      - '5432:5432'
+    networks:
+      - 'main'
+    restart: 'always'
+    user: 'postgres'
+    healthcheck:
+      test: ['CMD', 'pg_isready']
+      interval: '10s'
+      timeout: '5s'
+      retries: '5'
+
+  test-task-memory:
+    container_name: 'test-task-memory'
+    image: 'redis:8.2'
+    volumes:
+      - 'test-task-memory-data:/data'
+    ports:
+      - '6379:6379'
+    networks:
+      - 'main'
+    restart: 'always'
+    user: 'redis'
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli ping | grep PONG']
+      interval: '1s'
+      timeout: '3s'
+      retries: '5'
+
+networks:
+  main:
+
+volumes:
+  test-task-database-data:
+  test-task-memory-data:

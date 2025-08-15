@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Demo</title>
+    <style>
+      label {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section id="demo">
+        <h1>Demo</h1>
+        <label>
+          Port:
+          <input
+            type="number"
+            min="1"
+            max="65535"
+            step="1"
+            required
+            value="5000"
+          />
+        </label>
+      </section>
+
+      <section id="login">
+        <h2>Login</h2>
+        <form>
+          <label>
+            Email:
+            <input
+              type="email"
+              autocomplete="email"
+              name="email"
+              minlength="3"
+              maxlength="255"
+              required
+            />
+          </label>
+
+          <label>
+            Password:
+            <input
+              type="password"
+              autocomplete="current-password"
+              name="password"
+              minlength="8"
+              maxlength="255"
+              required
+            />
+          </label>
+
+          <button type="submit">Submit</button>
+        </form>
+      </section>
+
+      <section id="register">
+        <h2>Register</h2>
+        <form>
+          <label>
+            Email:
+            <input
+              type="email"
+              autocomplete="email"
+              name="email"
+              minlength="3"
+              maxlength="255"
+              required
+            />
+          </label>
+
+          <label>
+            Password:
+            <input
+              type="password"
+              autocomplete="new-password"
+              name="password"
+              minlength="8"
+              maxlength="255"
+              required
+            />
+          </label>
+
+          <label>
+            Name:
+            <input
+              type="text"
+              autocomplete="name"
+              name="name"
+              minlength="3"
+              maxlength="255"
+              required
+            />
+          </label>
+
+          <label>
+            Birthday:
+            <input
+              type="datetime-local"
+              name="birthday"
+              autocomplete="bday"
+              required
+            />
+          </label>
+
+          <button type="submit">Submit</button>
+        </form>
+      </section>
+
+      <section id="me">
+        <h2>Me</h2>
+        <form>
+          <button type="submit">Submit</button>
+        </form>
+      </section>
+
+      <section id="ban-self">
+        <h2>Ban</h2>
+        <form>
+          <button type="submit">Submit</button>
+        </form>
+      </section>
+
+      <section id="get-user">
+        <h2>Admin: get user</h2>
+        <form>
+          <label>
+            User id:
+            <input
+              type="number"
+              name="id"
+              min="0"
+              step="1"
+              required
+              value="0"
+            />
+          </label>
+          <button type="submit">Submit</button>
+        </form>
+      </section>
+
+      <section id="all-users">
+        <h2>Admin: get all user</h2>
+        <form>
+          <button type="submit">Submit</button>
+        </form>
+      </section>
+
+      <section id="ban-user">
+        <h2>Admin: ban user</h2>
+        <form>
+          <label>
+            User id:
+            <input
+              type="number"
+              name="id"
+              min="0"
+              step="1"
+              required
+              value="0"
+            />
+          </label>
+          <button type="submit">Submit</button>
+        </form>
+      </section>
+    </main>
+    <script>
+      // @ts-check
+
+      function error(message) {
+        alert(message)
+        throw new Error(message)
+      }
+
+      /**
+       * @template T
+       * @param {T} value
+       * @returns {NonNullable<T>}
+       */
+      function assert(value) {
+        if (value == null) {
+          throw new Error('Assertion failed, value expected to be defined!')
+        }
+
+        return value
+      }
+
+      /**
+       * @param {HTMLFormElement} form
+       * @returns {Record<string, any>}
+       */
+      function formToObject(form) {
+        return Object.fromEntries(new FormData(form).entries())
+      }
+
+      /**
+       * @param {string | Date} value
+       */
+      function toISOString(value) {
+        const date = typeof value === 'string' ? new Date(value) : value
+        return date.toISOString()
+      }
+
+      const hostname = '127.0.0.1'
+
+      const responseIsNotOk = new Error('Response is not OK!')
+
+      if (window.location.hostname !== hostname) {
+        error(`Invalid hostname! Should be: ${hostname}`)
+      }
+
+      const defaultPort = 5000
+
+      let apiUrl = `http://${hostname}:${defaultPort}/`
+
+      /**
+       * @type {HTMLInputElement}
+       */
+      const portInput = assert(document.querySelector('#demo input'))
+
+      portInput.addEventListener('input', event => {
+        apiUrl = `http://${hostname}:${isNaN(portInput.valueAsNumber) ? defaultPort : portInput.valueAsNumber}`
+      })
+
+      /**
+       * @type {HTMLFormElement}
+       */
+      const loginForm = assert(document.querySelector('#login form'))
+
+      loginForm.addEventListener('submit', async event => {
+        event.preventDefault()
+        try {
+          const formData = formToObject(loginForm)
+
+          const response = await fetch(
+            new URL('/user/login', apiUrl).toString(),
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              credentials: 'include',
+              body: JSON.stringify({
+                email: formData.email,
+                password: formData.password,
+              }),
+            }
+          )
+          if (!response.ok) {
+            throw responseIsNotOk
+          }
+          alert('Login!')
+        } catch (error) {
+          alert('Login failed!')
+          console.error(error)
+        }
+      })
+
+      /**
+       * @type {HTMLFormElement}
+       */
+      const registerForm = assert(document.querySelector('#register form'))
+
+      registerForm.addEventListener('submit', async event => {
+        event.preventDefault()
+        try {
+          const formData = formToObject(registerForm)
+
+          const response = await fetch(
+            new URL('/user/register', apiUrl).toString(),
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              credentials: 'include',
+              body: JSON.stringify({
+                email: formData.email,
+                password: formData.password,
+                name: formData.name,
+                birthday: toISOString(formData.birthday),
+              }),
+            }
+          )
+          if (!response.ok) {
+            throw responseIsNotOk
+          }
+          alert('Register!')
+        } catch (error) {
+          alert('Register failed!')
+          console.error(error)
+        }
+      })
+
+      /**
+       * @type {HTMLFormElement}
+       */
+      const meForm = assert(document.querySelector('#me form'))
+
+      meForm.addEventListener('submit', async event => {
+        event.preventDefault()
+        try {
+          const response = await fetch(new URL('/user/me', apiUrl).toString(), {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            credentials: 'include',
+          })
+          if (!response.ok) {
+            throw responseIsNotOk
+          }
+          alert(`You: ${JSON.stringify(await response.json())}`)
+        } catch (error) {
+          alert('Get you failed!')
+          console.error(error)
+        }
+      })
+
+      /**
+       * @type {HTMLFormElement}
+       */
+      const banSelfForm = assert(document.querySelector('#ban-self form'))
+
+      banSelfForm.addEventListener('submit', async event => {
+        event.preventDefault()
+        try {
+          const response = await fetch(
+            new URL('/user/ban', apiUrl).toString(),
+            {
+              method: 'DELETE',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              credentials: 'include',
+            }
+          )
+          if (!response.ok) {
+            throw responseIsNotOk
+          }
+          alert('You are banned!')
+        } catch (error) {
+          alert('Ban you failed!')
+          console.error(error)
+        }
+      })
+
+      /**
+       * @type {HTMLFormElement}
+       */
+      const getUserForm = assert(document.querySelector('#get-user form'))
+
+      getUserForm.addEventListener('submit', async event => {
+        event.preventDefault()
+        try {
+          const formData = formToObject(getUserForm)
+
+          const response = await fetch(
+            new URL(`/admin/user/${formData.id}`, apiUrl).toString(),
+            {
+              method: 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              credentials: 'include',
+            }
+          )
+          if (!response.ok) {
+            throw responseIsNotOk
+          }
+          alert(`User: ${JSON.stringify(await response.json())}`)
+        } catch (error) {
+          alert('Get user failed!')
+          console.error(error)
+        }
+      })
+
+      /**
+       * @type {HTMLFormElement}
+       */
+      const allUsersForm = assert(document.querySelector('#all-users form'))
+
+      allUsersForm.addEventListener('submit', async event => {
+        event.preventDefault()
+        try {
+          const response = await fetch(
+            new URL('/admin/users', apiUrl).toString(),
+            {
+              method: 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              credentials: 'include',
+            }
+          )
+          if (!response.ok) {
+            throw responseIsNotOk
+          }
+          alert(JSON.stringify(await response.json()))
+        } catch (error) {
+          alert('Get users failed!')
+          console.error(error)
+        }
+      })
+
+      /**
+       * @type {HTMLFormElement}
+       */
+      const banUserForm = assert(document.querySelector('#ban-user form'))
+
+      banUserForm.addEventListener('submit', async event => {
+        event.preventDefault()
+        try {
+          const formData = formToObject(banUserForm)
+
+          const response = await fetch(
+            new URL(`/admin/ban/${formData.id}`, apiUrl).toString(),
+            {
+              method: 'DELETE',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              credentials: 'include',
+            }
+          )
+          if (!response.ok) {
+            throw responseIsNotOk
+          }
+          alert('User banned!')
+        } catch (error) {
+          alert('Ban user failed!')
+          console.error(error)
+        }
+      })
+    </script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+# Compiled output
+node_modules
+dist
+*.local
+*.tsbuildinfo
+*.exe
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Coverage
+coverage
+coverage.html
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Editor directories and files
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
